@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<title>Chase — Endless Runner</title>
+<link rel="stylesheet" href="src/style.css" />
+</head>
+<body class="dark">
+
+  <div id="app">
+
+    <!-- ===================== GAME VIEWPORT ===================== -->
+    <div id="viewport">
+      <div id="phaser-container"></div>
+      <canvas id="char-overlay-canvas" class="hidden"></canvas>
+
+      <!-- HUD (shown during gameplay) -->
+      <div id="hud" class="hidden">
+        <div class="hud-pill">⭐ <span id="hud-score">0</span></div>
+        <div class="hud-pill">🪙 <span id="hud-coins">0</span></div>
+        <div class="hud-pill">🏆 <span id="hud-best">0</span></div>
+      </div>
+    </div>
+
+    <!-- ===================== MAIN MENU ===================== -->
+    <div id="screen-menu" class="screen glass">
+      <h1 class="title">CHASE</h1>
+      <p class="subtitle">The villain took your friend. The chase never ends.</p>
+      <div class="menu-stats">
+        <div><span>Best</span><b id="menu-best">0</b></div>
+        <div><span>Coins</span><b id="menu-coins">0</b></div>
+      </div>
+      <div class="menu-buttons">
+        <button id="btn-play" class="btn primary" data-i18n="play">Play</button>
+        <button id="btn-characters" class="btn" data-i18n="characters">Characters</button>
+        <button id="btn-settings" class="btn" data-i18n="settings">Settings</button>
+      </div>
+      <p class="hint small">Space / Tap = Jump · Double Tap = Double Jump · Down / Swipe Down = Slide</p>
+    </div>
+
+    <!-- ===================== GAME OVER ===================== -->
+    <div id="screen-gameover" class="screen glass hidden">
+      <h2 data-i18n="gameOver">Game Over</h2>
+      <p id="go-newbest" class="new-best hidden">🏆 New Best!</p>
+      <div class="menu-stats">
+        <div><span data-i18n="score">Score</span><b id="go-score">0</b></div>
+        <div><span data-i18n="best">Best</span><b id="go-best">0</b></div>
+      </div>
+      <div class="menu-buttons">
+        <button id="btn-retry" class="btn primary" data-i18n="retry">Retry</button>
+        <button id="btn-gameover-menu" class="btn" data-i18n="menu">Menu</button>
+      </div>
+    </div>
+
+    <!-- ===================== CHARACTER MANAGER ===================== -->
+    <div id="screen-characters" class="screen glass wide hidden">
+      <div class="screen-header">
+        <h2>Character Manager</h2>
+        <button id="btn-char-back" class="btn small">← Back</button>
+      </div>
+
+      <div class="char-layout">
+        <div class="char-list-col">
+          <button id="btn-char-upload-trigger" class="btn primary full">＋ Upload Character</button>
+          <input type="file" id="char-upload-input" accept=".glb,.gltf,.vrm,.fbx" class="hidden" />
+          <p class="hint tiny">Supports .glb .gltf .vrm (.fbx experimental) — auto-scaled, rigged, and validated on upload.</p>
+          <div id="char-list" class="char-list"></div>
+        </div>
+
+        <div class="char-preview-col">
+          <div class="preview-wrap">
+            <canvas id="char-preview-canvas"></canvas>
+            <p class="hint tiny overlay-hint">Drag to rotate · Shift+drag to pan · Scroll to zoom</p>
+          </div>
+          <div id="char-validation" class="validation-list"></div>
+
+          <div id="char-preview-panel" class="hidden">
+            <label class="name-row">Name
+              <input type="text" id="char-name-input" placeholder="Character name" />
+            </label>
+            <div id="char-stats" class="stat-grid"></div>
+            <h3>Animation Mapping</h3>
+            <div id="char-mapping" class="mapping-list"></div>
+            <div class="menu-buttons row">
+              <button id="char-save-btn" class="btn primary">Save &amp; Select</button>
+              <button id="char-cancel-btn" class="btn">Cancel</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== SETTINGS ===================== -->
+    <div id="screen-settings" class="screen glass wide hidden">
+      <div class="screen-header">
+        <h2>Settings</h2>
+        <button id="btn-settings-back" class="btn small">← Back</button>
+      </div>
+
+      <div class="settings-grid">
+        <label>Graphics Quality
+          <select id="set-graphics"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select>
+        </label>
+        <label>FPS Limit
+          <select id="set-fps"><option value="30">30</option><option value="60">60</option><option value="0">Uncapped</option></select>
+        </label>
+        <label>Master Volume
+          <input type="range" id="set-master" min="0" max="1" step="0.05" />
+        </label>
+        <label>Music Volume
+          <input type="range" id="set-music" min="0" max="1" step="0.05" />
+        </label>
+        <label>Sound Effects
+          <input type="range" id="set-sfx" min="0" max="1" step="0.05" />
+        </label>
+        <label>Difficulty
+          <select id="set-difficulty"><option value="easy">Easy</option><option value="normal">Normal</option><option value="hard">Hard</option></select>
+        </label>
+        <label>Language
+          <select id="set-language"><option value="en">English</option><option value="es">Español</option></select>
+        </label>
+        <label>Background Theme
+          <select id="set-theme"></select>
+        </label>
+        <label class="check-row"><input type="checkbox" id="set-colorblind" /> Colorblind-friendly palette</label>
+        <label class="check-row"><input type="checkbox" id="set-reduced-motion" /> Reduced motion</label>
+        <label class="check-row"><input type="checkbox" id="set-highcontrast" /> High contrast UI</label>
+      </div>
+    </div>
+
+    <div id="toast-host"></div>
+  </div>
+
+  <!-- ===================== THIRD-PARTY LIBRARIES ===================== -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/phaser/3.70.0/phaser.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/FBXLoader.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/libs/inflate.min.js"></script>
+  <!-- Best-effort VRM support (see documentation/CUSTOMIZATION.md for details). -->
+  <script src="https://cdn.jsdelivr.net/npm/@pixiv/three-vrm@0.6.11/lib/three-vrm.js"></script>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
